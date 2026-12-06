@@ -5,6 +5,7 @@ PDF reader pre-fill the details, review every value against the original documen
 payments and see where the money goes.
 
 ![CI](https://github.com/OlehDatsyk/invoicepilot-ai/actions/workflows/ci.yml/badge.svg)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/OlehDatsyk/invoicepilot-ai)
 
 > **Status: v1.0.0, a well-tested portfolio/MVP project - not a certified accounting system.**
 > It has 109 backend tests, 18 frontend tests, a live smoke test and a written security review, but it
@@ -133,14 +134,19 @@ important:
 
 ## Deployment
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/OlehDatsyk/invoicepilot-ai)
+
+The button opens Render with this repository's free Blueprint. Sign in, review the two resources
+(both on the **Free** plan), leave the optional AI-key and SMTP fields empty for a $0 deployment, and
+click **Deploy Blueprint**.
+
 [`render.yaml`](render.yaml) is a **free-tier** Render Blueprint: one Docker web service plus a free
 PostgreSQL database. Uploaded invoices are stored **privately in PostgreSQL**, never on Render's
 ephemeral disk and never behind a public URL. If your Render account already has its one free
 database, use [`render-external-db.yaml`](render-external-db.yaml) with Neon or Supabase. Step-by-step
 instructions, free-tier limits and the S3 option are in [INSTRUCTION.md](INSTRUCTION.md#deploy-to-render).
 
-Live demo: not deployed yet. This line will only show a URL after the deployment has been checked
-with the smoke test.
+Live demo: none yet. A URL is added here only after a deployment passes `scripts/smoke_test.py`.
 
 ## AI and cost
 
