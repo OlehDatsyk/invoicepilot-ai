@@ -1,0 +1,64 @@
+# Render Blueprint - FREE tier ($0) with an EXTERNAL free PostgreSQL (no Render database).
+# Use this when your Render account already has its one free database, or when you want data to last
+# longer than Render's 30-day free database. Works with any PostgreSQL 14+, e.g. Neon Free
+# (0.5 GB, no expiry) or Supabase Free.
+#
+# Render: New -> Blueprint -> this repo -> Blueprint Path: render-external-db.yaml -> paste DATABASE_URL -> Deploy.
+# Uploaded invoices are stored privately in that database (STORAGE_BACKEND=database), never on
+# Render's ephemeral disk. Everything else is explained in render.yaml.
+services:
+  - type: web
+    name: invoicepilot-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      # Paste your external database's connection string when Render asks (kept secret).
+      # Use the provider's SSL URL (e.g. ...?sslmode=require).
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: STORAGE_BACKEND
+        value: database
+      - key: EMBEDDED_WORKER
+        value: "true"
+      # Render's proxy is the only client of the container.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      # Small pool for free external databases.
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: DB_MAX_OVERFLOW
+        value: "2"
+      - key: REGISTRATION_ENABLED
+        value: "true"
+      - key: MAX_UPLOAD_MB
+        value: "10"
+      # auto = first AI provider with a key, else the free local PDF text reader.
+      - key: EXTRACTION_PROVIDER
+        value: auto
+      - key: AI_DAILY_EXTRACTIONS_PER_WORKSPACE
+        value: "25"
+      # Optional AI keys (billed by the provider). Leave empty for a free deployment.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # Optional SMTP for password-reset emails.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+

@@ -1,0 +1,85 @@
+# Render Blueprint - FREE tier ($0): one Docker web service + one free Render PostgreSQL.
+# Dashboard: New -> Blueprint -> connect this repo -> Apply.
+#
+# Document storage: uploaded invoices are stored PRIVATELY inside PostgreSQL (STORAGE_BACKEND=database).
+# Render's container filesystem is ephemeral (wiped on every deploy/restart), so local disk is never used.
+# Files are only served through authenticated, workspace-scoped API endpoints - there are no public URLs.
+# For larger volumes switch to STORAGE_BACKEND=s3 with a PRIVATE bucket (see INSTRUCTION.md).
+#
+# Why one service: Render's free plan has web services and one PostgreSQL database, but no free
+# background workers. The web service runs the extraction worker in-process (EMBEDDED_WORKER=true);
+# jobs live in a durable PostgreSQL queue, so a restart or sleep loses nothing.
+#
+# Free-tier limits you should know (https://render.com/docs/free):
+#   * The web service sleeps after 15 minutes without traffic; the first request then takes ~1 minute.
+#     Queued extractions wait while it sleeps and continue when it wakes.
+#   * The free PostgreSQL database EXPIRES 30 days after creation (14-day grace period to upgrade,
+#     then it is deleted) and is capped at 1 GB - documents count against that. An account can have
+#     only ONE free database. If yours is used, deploy render-external-db.yaml instead.
+#   * No AI keys are needed. Without a key, digital PDFs are read by the local text reader (no cost)
+#     and scans/photos are entered manually. Adding an OpenAI/Anthropic/Gemini key enables AI
+#     extraction, which the provider bills you for (capped per workspace per day below).
+services:
+  - type: web
+    name: invoicepilot-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: invoicepilot-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: STORAGE_BACKEND
+        value: database
+      - key: EMBEDDED_WORKER
+        value: "true"
+      # Render's proxy is the only client of the container.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      # Sized for the free database.
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: DB_MAX_OVERFLOW
+        value: "2"
+      - key: REGISTRATION_ENABLED
+        value: "true"
+      - key: MAX_UPLOAD_MB
+        value: "10"
+      # auto = first AI provider with a key, else the free local PDF text reader.
+      - key: EXTRACTION_PROVIDER
+        value: auto
+      - key: AI_DAILY_EXTRACTIONS_PER_WORKSPACE
+        value: "25"
+      # Optional AI keys (billed by the provider). Leave empty for a free deployment.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # Optional SMTP for password-reset emails.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+
+databases:
+  - name: invoicepilot-db
+    plan: free
+    databaseName: invoicepilot
+    user: invoicepilot
+    postgresMajorVersion: "17"
+    # Only Render services in this account can connect; no public access.
+    ipAllowList: []

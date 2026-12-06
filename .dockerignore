@@ -1,0 +1,21 @@
+.git
+.github
+.env
+.env.*
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.venv
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/*.egg-info
+frontend/dist
+frontend/coverage
+backend/tests
+backend/scripts
+backend/data
+data
+*.md
+!README.md
+Start App*

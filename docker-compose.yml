@@ -1,0 +1,66 @@
+# Local / self-hosted stack: PostgreSQL and the app (API + web UI + embedded extraction worker on one port).
+#   docker compose up --build            -> http://localhost:8096
+#   docker compose --profile worker up   -> also runs a dedicated extraction worker
+# Secrets come from .env (copy .env.example; the Start App scripts generate one for you).
+# Uploaded documents are stored inside PostgreSQL (STORAGE_BACKEND=database), so the "pgdata" volume
+# holds everything. `docker compose down` keeps it; `docker compose down -v` deletes all data.
+name: invoicepilot-ai
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: invoicepilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-invoicepilot}
+      POSTGRES_DB: invoicepilot
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoicepilot -d invoicepilot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://invoicepilot:${POSTGRES_PASSWORD:-invoicepilot}@db:5432/invoicepilot
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env (see .env.example)}
+      FRONTEND_URL: http://localhost:${IP_PORT:-8096}
+      BACKEND_URL: http://localhost:${IP_PORT:-8096}
+      # Plain http on localhost: allow the refresh cookie without the Secure flag.
+      COOKIE_SECURE: "false"
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-database}
+      EMBEDDED_WORKER: ${EMBEDDED_WORKER:-true}
+    ports:
+      - "127.0.0.1:${IP_PORT:-8096}:8000"
+
+  worker:
+    profiles: ["worker"]
+    build: .
+    restart: unless-stopped
+    command: ["/app/start.sh", "worker"]
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: production
+      SKIP_MIGRATIONS: "true"
+      DATABASE_URL: postgresql+psycopg://invoicepilot:${POSTGRES_PASSWORD:-invoicepilot}@db:5432/invoicepilot
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env (see .env.example)}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-database}
+
+volumes:
+  pgdata:
