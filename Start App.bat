@@ -24,7 +24,14 @@ if not exist ".env" (
   echo  Creating .env with random secrets...
   powershell -NoProfile -ExecutionPolicy Bypass -Command ^
     "$r = { $b = New-Object byte[] 32; [Security.Cryptography.RNGCryptoServiceProvider]::new().GetBytes($b); ([BitConverter]::ToString($b) -replace '-','').ToLower() };" ^
-    "Set-Content -Path .env -Encoding ascii -Value @('JWT_SECRET_KEY=' + (& $r), 'POSTGRES_PASSWORD=' + (& $r), 'IP_PORT=8096')"
+    "Set-Content -Path .env -Encoding ascii -Value @(('JWT_SECRET_KEY=' + (& $r)), ('POSTGRES_PASSWORD=' + (& $r)), 'IP_PORT=8096')"
+)
+
+findstr /r /c:"^JWT_SECRET_KEY=.* POSTGRES_PASSWORD=" .env >nul 2>nul
+if not errorlevel 1 (
+  echo  Note: this .env was written on one line by an older version of this script, so the
+  echo  database uses the default password. To regenerate it: docker compose down -v ^(deletes
+  echo  all InvoicePilot data^), delete .env, then run this file again.
 )
 
 set "IP_PORT=8096"

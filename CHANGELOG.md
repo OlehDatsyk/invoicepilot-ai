@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- `Start App.bat` wrote the generated `.env` as one line (PowerShell operator precedence), so
+  `POSTGRES_PASSWORD` was not set and the database used the default password. Each value is now on its
+  own line, and the script prints a note with regeneration steps when it finds an old one-line `.env`.
+
 ## [1.0.0] - 2026-12-06
 
 First public release.
