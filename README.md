@@ -7,7 +7,7 @@ payments and see where the money goes.
 ![CI](https://github.com/OlehDatsyk/invoicepilot-ai/actions/workflows/ci.yml/badge.svg)
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/OlehDatsyk/invoicepilot-ai)
 
-> **Status: v1.0.0, a well-tested portfolio/MVP project - not a certified accounting system.**
+> **Status: v1.0.1, a well-tested portfolio/MVP project - not a certified accounting system.**
 > It has 109 backend tests, 18 frontend tests, a live smoke test and a written security review, but it
 > has not had an external security audit, load testing or accounting review. Read
 > [PROJECT_REVIEW.md](PROJECT_REVIEW.md) for the known limitations before trusting it with real data.

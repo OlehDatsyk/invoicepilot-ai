@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "invoicepilot-ai"
-version = "1.0.0"
+version = "1.0.1"
 description = "InvoicePilot AI - invoice management with AI/OCR extraction, payment tracking and analytics (FastAPI backend)"
 license = "MIT"
 requires-python = ">=3.12"
@@ -21,7 +21,7 @@ dependencies = [
   "pyjwt>=2.10,<3",
   "argon2-cffi>=23.1,<26",
   "httpx>=0.28,<1",
-  "pypdf>=5.1,<7",
+  "pypdf>=7.2,<8",
   "pillow>=11.0",
   "reportlab>=4.2,<5",
   "tzdata>=2024.2",
