@@ -4,7 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-25
+
+### Security
+- Require `pypdf>=7.2,<8`: pypdf before 7.2.0 could use excessive memory while parsing a crafted PDF's
+  CMaps (CVE-2026-150312).
+
+### Changed
+- CI: `pip-audit` ignores only GHSA-rr9w-vmjp-9cg9 (Pillow 13.0.0, `ImageMath` division crash; no fixed
+  release yet, and the project does not use `ImageMath`). Remove the flag once Pillow ships a fix.
 
 ### Fixed
 - `Start App.bat` wrote the generated `.env` as one line (PowerShell operator precedence), so
